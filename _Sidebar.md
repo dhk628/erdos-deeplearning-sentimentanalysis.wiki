@@ -1,3 +1,3 @@
 [Home](Home)
 
-[Preliminary Investigation](Prelimnary-Investigation)
+[Preliminary Investigation](Preliminary-Investigation)
