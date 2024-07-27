@@ -1,4 +1,4 @@
-# 1. Selecting $k$ Best Features
+# 1. Selecting k Best Features
 
 We use `SelectKBest` in `sklearn`.
 We use logistic regression to see how many features are sufficient, using the entire train set as training data and the dev set as the test set.
