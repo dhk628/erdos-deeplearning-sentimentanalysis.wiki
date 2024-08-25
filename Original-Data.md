@@ -84,7 +84,7 @@ $\alpha_1$ | $\alpha_2$ | epochs for 60% training accuracy | lowest validation l
 1.00e-2 | 1e-3 | 70 | 0.970894 | 51
 1.00e-2 | 1e-4 | 65 | 0.971253 | 51
 
-This simple grid search shows that the $\alpha_1 = 0.1$ and $\alpha_2 = 0.01$ values result in the lowest validation loss of 0.970527. Let us see if ASHA and Optuna give different results. We will try 200 samples in the search space 
+This simple grid search shows that the values $\alpha_1 = 0.1$ and $\alpha_2 = 0.01$ result in the lowest validation loss of 0.970527. Let us see if ASHA and Optuna give different results. We will try 200 samples in the search space 
 ```python
 'alpha1': tune.loguniform(1.00e-2, 1.58e-1),
 'alpha2': tune.loguniform(1e-4, 1e-2)
@@ -94,15 +94,18 @@ min number of epochs | max number of epochs | $\alpha_1$ | $\alpha_2$ | lowest v
 10 | 50  | 0.07932030585590524 | 0.00041975144684777547 | 0.970990 | 40
 10 | 100 | 0.09521925072671004 | 0.00011113600617829801 | 0.970735 | 33
 
-We can make Optuna use the initial setting $\alpha_1 = 0.1$ and $\alpha_2 = 0.01$
+We can make Optuna use the initial setting $\alpha_1 = 0.1$ and $\alpha_2 = 0.01.$
+
+min number of epochs | max number of epochs | $\alpha_1$ | $\alpha_2$ | lowest validation loss | lowest val loss epoch
+--|--|--|--|--|--
+10 | 50  | 0.07402311981133446 | 0.0004645611769092363 | 0.970829 | 40  
+10 | 100 | 0.0992149539399679  | 0.0003489351818378063 | 0.970986 | 33
+
+Overall, the best values are $\alpha_1 = 0.1$ and $\alpha_2 = 0.01,$ which result in the lowest validation loss of 0.970527.
 
 ## 1.4. Tuning Batch Size
 
-For the batch size, we will do a grid search with ASHA using
-```python
-'batch_size': tune.grid_search([1024, 512, 256, 128, 64, 32, 16, 8, 4])
-```
-The result is a batch size of 128.
+For the batch size, we will do a manual grid search in the search space {1024, 512, 256, 128, 64, 32, 16}
 
 ## 1.5. Tuning Number of Neurons
 
