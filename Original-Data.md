@@ -36,7 +36,7 @@ learning rate | epochs for 60% training accuracy | epochs for 65% training accur
 1e-5 | 361 | N/A | N/A | 0.590484 | 155
 1e-6 | N/A | N/A | N/A | 0.549922 | 492
 
-Let us do a narrower search for $10^{3} < \gamma < 10^{-6}.$ We terminate the training when the training accuracy reaches 70%. The coefficients below are powers of $10^{\frac{1}{5}}.$
+Let us do a narrower search for $10^{-6} < \gamma < 10^{-3}.$ We terminate the training when the training accuracy reaches 70%. The coefficients below are powers of $10^{\frac{1}{5}}.$
 
 learning rate | epochs for 60% training accuracy | epochs for 65% training accuracy | epochs for 70% training accuracy | highest validation accuracy | highest validation accuracy epoch
 --|--|--|--|--|--
