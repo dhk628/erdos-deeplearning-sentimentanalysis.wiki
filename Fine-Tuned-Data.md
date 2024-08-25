@@ -54,7 +54,7 @@ min number of epochs | max number of epochs | $\alpha_1$ | $\alpha_2$ | lowest v
 10 | 20 | 0.03771138059966797 | 0.0007280009738928244 | 0.949080 | 14
 10 | 50 | 0.03771138059966797 | 0.0007280009738928244 | 0.949080 | 14
 
-With initial settings of $\alpha_1 = 10^{-1},\ \alpha_2=10^{-3}.$
+With initial settings of $\alpha_1 = 10^{-1},\ \alpha_2=10^{-3}:$
 
 min number of epochs | max number of epochs | $\alpha_1$ | $\alpha_2$ | lowest validation loss | lowest val loss epoch
 --|--|--|--|--|--
@@ -202,4 +202,4 @@ val loss 0.939270 at 78 epochs
 
 ## 1.7. Result on Dev Set
 
-On the dev set, the lowest validation loss of 1.026978 happens after 93 epochs. On the test set, we get 0.569231.
+On the dev set, the lowest validation loss of 1.026978 happens after 93 epochs. On the test set, we get 0.569231 accuracy.

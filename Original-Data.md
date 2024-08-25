@@ -58,7 +58,7 @@ Let us use ASHA and Optuna to search for the best learning rate in the search sp
 ```python
 tune.loguniform(6.31e-6, 1.58e-4)
 ```
-We will try 100 samples with a minimum of 10 epochs, and both ASHA and Optuna will try to minimize the validation loss. We get a learning rate of 6.824866440447709e-05, and the highest validation accuracy is 0.595164 at 23 epochs. With this learning rate, a training accuracy of 60% is achieved at 62 epochs.
+We will try 100 samples with a minimum of 10 epochs, and both ASHA and Optuna will try to minimize the validation loss. We get a learning rate of 6.824866440447709e-05, and the highest validation accuracy is 0.595164 at 23 epochs. The lowest learning rate is 0.970712 at 47 epochs. With this learning rate, a training accuracy of 60% is achieved at 62 epochs. 
 
 We get the following graphs for the training/validation losses/accuracies:
 
@@ -72,24 +72,29 @@ In all trials, the validation loss (resp. accuracy) is lower (resp. higher) than
 
 Let $\alpha_i = 1 - \beta_i$ for $i = 1,2.$ The default values in PyTorch are $\alpha_1 = 0.,1$ and $\alpha_2 = 0.001$ We test out different values of $\alpha_i$ using the learning rate from above and with 100 maximum epochs.
 
-$\alpha_1$ | $\alpha_2$ | epochs for 60% training accuracy | highest validation accuracy | highest validation accuracy epoch
+$\alpha_1$ | $\alpha_2$ | epochs for 60% training accuracy | lowest validation loss | lowest validation loss epoch
 --|--|--|--|--
-1.58e-1 | 1e-2 | 66 | 0.588144 | 26
-1.58e-1 | 1e-3 | 61 | 0.588924 | 21
-1.58e-1 | 1e-4 | 54 | 0.592044 | 21
-1.00e-1 | 1e-2 | 65 | 0.589704 | 23
-1.00e-1 | 1e-3 | 62 | 0.595164 | 23
-1.00e-1 | 1e-4 | 56 | 0.591264 | 23
-1.00e-2 | 1e-2 | 71 | 0.589704 | 52
-1.00e-2 | 1e-3 | 70 | 0.588924 | 49
-1.00e-2 | 1e-4 | 65 | 0.591264 | 26
+1.58e-1 | 1e-2 | 66 | 0.970530 | 47
+1.58e-1 | 1e-3 | 61 | 0.970729 | 47
+1.58e-1 | 1e-4 | 54 | 0.970567 | 33
+1.00e-1 | 1e-2 | 65 | 0.970527 | 47
+1.00e-1 | 1e-3 | 62 | 0.970712 | 47
+1.00e-1 | 1e-4 | 56 | 0.970835 | 33
+1.00e-2 | 1e-2 | 71 | 0.970941 | 51
+1.00e-2 | 1e-3 | 70 | 0.970894 | 51
+1.00e-2 | 1e-4 | 65 | 0.971253 | 51
 
-This simple grid search shows that the default values result in the highest validation accuracy. Let us see if ASHA and Optuna give different results. We will try 100 samples in the search space 
+This simple grid search shows that the $\alpha_1 = 0.1$ and $\alpha_2 = 0.01$ values result in the lowest validation loss of 0.970527. Let us see if ASHA and Optuna give different results. We will try 200 samples in the search space 
 ```python
 'alpha1': tune.loguniform(1.00e-2, 1.58e-1),
 'alpha2': tune.loguniform(1e-4, 1e-2)
 ```
-It gives $\alpha_1 = 0.07344494001128585$ and $\alpha_2 = 0.000442504638714582.$ With these parameters, the highest validation accuracy is 0.592824 and a 60% training accuracy is achieved in 59 epochs. Note that the accuracy is lower than the default settings, but this is most likely caused by ASHA and Optuna trying to minimize the validation loss (as opposed to maximizing the validation accuracy).
+min number of epochs | max number of epochs | $\alpha_1$ | $\alpha_2$ | lowest validation loss | lowest val loss epoch
+--|--|--|--|--|--
+10 | 50  | 0.07932030585590524 | 0.00041975144684777547 | 0.970990 | 40
+10 | 100 | 0.09521925072671004 | 0.00011113600617829801 | 0.970735 | 33
+
+We can make Optuna use the initial setting $\alpha_1 = 0.1$ and $\alpha_2 = 0.01$
 
 ## 1.4. Tuning Batch Size
 
