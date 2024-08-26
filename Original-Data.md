@@ -2,7 +2,7 @@
 We use feedforward neural networks (FNN) to conduct some preliminary investigation on the SST-5 dataset.
 The train set has 8.5k samples, whereas GTE produces 1024-dimensional vectors, so it is expected that a dense neural network will quickly overfit.
 We use [Ray Tune](https://docs.ray.io/en/latest/tune/index.html) for hyperparameter tuning.
-When needed, we also use [Asynchronous Successive Halving Algorithm](https://arxiv.org/abs/1810.05934) (ASHA) to early terminate bad trials and [Optuna](https://optuna.org/) to automate the hyperparameter search. Both of these are provided in Ray Tune  ([ASHA API](https://docs.ray.io/en/latest/tune/api/doc/ray.tune.schedulers.AsyncHyperBandScheduler.html) and [Optuna API](https://docs.ray.io/en/latest/tune/api/doc/ray.tune.search.optuna.OptunaSearch.html)).
+When needed, we also use [Asynchronous Successive Halving Algorithm](https://arxiv.org/abs/1810.05934) (ASHA) to early terminate bad trials and [Optuna](https://optuna.org/) to automate the hyperparameter search. Both of these are provided in Ray Tune  ([ASHA API](https://docs.ray.io/en/latest/tune/api/doc/ray.tune.schedulers.AsyncHyperBandScheduler.html) and [Optuna API](https://docs.ray.io/en/latest/tune/api/doc/ray.tune.search.optuna.OptunaSearch.html)). When using Ray Tune, we need to specify the minimum and maximum number of epochs, so there are also hyperparameters under our control.
 
 For hyperparameter tuning, we further split the training data into a 85/15 split for validation.
 
@@ -11,13 +11,13 @@ To first choose the optimizer, we use a FNN with one layer with
 * batch size = 32
 * 512 neurons
 
-## 1.1. Tuning Optimizer
+## 1.1. Optimizer
 
 We only compare the Adam optimizer and the stochastic gradient descent (SGD) optimizer with Nesterov momentum = 0.9, as these are two of the most used optimizers. The Adam optimizer gave a 59.8% accuracy in 10 epochs, whereas the SGD optimizer had a 56.5% accuracy even after 200 epochs. Therefore, we will henceforth use the Adam optimizer.
 
-## 1.2. Tuning Learning Rate
+## 1.2. Learning Rate
 
-Let $\gamma$ be the learning rate. Using 100 max epochs, we get:
+Let $\gamma$ be the learning rate. Using 100 maximum epochs, we get the following table for different values of $\gamma.$
 learning rate | highest training acc | highest training acc epoch | highest val acc | highest val acc epoch | final training acc | final val acc
 --|--|--|--|--|--|--
 1e-1 | 0.562793 | 73  | 0.544462 | 2  | 0.558248 | 0.473479
@@ -28,7 +28,7 @@ learning rate | highest training acc | highest training acc epoch | highest val 
 
 When $\gamma = 10^{-1},$ the training accuracy does not converge. For the other learning rates, the model is overfitting on the training data. It may be beneficial to use a smaller learning rate, so that the overfitting does not happen too quickly.
 
-Choosing smaller learning rates and using 500 max epochs, we get:
+Choosing smaller learning rates and using 500 maximum epochs, we get:
 
 learning rate | epochs for 60% training accuracy | epochs for 65% training accuracy | epochs for 70% training accuracy | highest validation accuracy | highest validation accuracy epoch
 --|--|--|--|--|--
@@ -58,7 +58,7 @@ Let us use ASHA and Optuna to search for the best learning rate in the search sp
 ```python
 tune.loguniform(6.31e-6, 1.58e-4)
 ```
-We will try 100 samples with a minimum of 10 epochs, and both ASHA and Optuna will try to minimize the validation loss. We get a learning rate of 6.824866440447709e-05, and the highest validation accuracy is 0.595164 at 23 epochs. The lowest learning rate is 0.970712 at 47 epochs. With this learning rate, a training accuracy of 60% is achieved at 62 epochs. 
+We will try 100 samples with a minimum of 10 epochs, and both ASHA and Optuna will try to minimize the validation loss. We get a learning rate of 6.824866440447709e-05, and the highest validation accuracy is 0.595164 at 23 epochs. The lowest validation loss is 0.970712 at 47 epochs. With this learning rate, a training accuracy of 60% is achieved at 62 epochs. 
 
 We get the following graphs for the training/validation losses/accuracies:
 
@@ -68,7 +68,7 @@ We get the following graphs for the training/validation losses/accuracies:
 
 In all trials, the validation loss (resp. accuracy) is lower (resp. higher) than the training loss (resp. accuracy) in the early epochs. Indeed, when the validation accuracy hits its maximum value, the training accuracy is lower. This may indicate that our randomly selected validation set may be somehow "easier" compared to the entire dataset. This also complicates when the training should be stopped.
 
-## 1.3. Tuning Betas in Adam Optimizer
+## 1.3. Betas in Adam Optimizer
 
 Let $\alpha_i = 1 - \beta_i$ for $i = 1,2.$ The default values in PyTorch are $\alpha_1 = 0.,1$ and $\alpha_2 = 0.001$ We test out different values of $\alpha_i$ using the learning rate from above and with 100 maximum epochs.
 
@@ -89,13 +89,17 @@ This simple grid search shows that the values $\alpha_1 = 0.1$ and $\alpha_2 = 0
 'alpha1': tune.loguniform(1.00e-2, 1.58e-1),
 'alpha2': tune.loguniform(1e-4, 1e-2)
 ```
+This gives:
 min number of epochs | max number of epochs | $\alpha_1$ | $\alpha_2$ | lowest validation loss | lowest val loss epoch
 --|--|--|--|--|--
 10 | 50  | 0.07932030585590524 | 0.00041975144684777547 | 0.970990 | 40
 10 | 100 | 0.09521925072671004 | 0.00011113600617829801 | 0.970735 | 33
 
-We can make Optuna use the initial setting $\alpha_1 = 0.1$ and $\alpha_2 = 0.01.$
-
+We can make Optuna use the initial setting $\alpha_1 = 0.1$ and $\alpha_2 = 0.01$ via
+```python
+points_to_evaluate=[{'alpha1': 1e-1, 'alpha2': 1e-2}]
+```
+This gives:
 min number of epochs | max number of epochs | $\alpha_1$ | $\alpha_2$ | lowest validation loss | lowest val loss epoch
 --|--|--|--|--|--
 10 | 50  | 0.07402311981133446 | 0.0004645611769092363 | 0.970829 | 40  
@@ -107,99 +111,71 @@ Overall, the best values are $\alpha_1 = 0.1$ and $\alpha_2 = 0.01,$ which resul
 
 For the batch size, we will do a manual grid search in the search space {1024, 512, 256, 128, 64, 32, 16}
 
+batch size | lowest validation loss | lowest val loss epoch
+--|--|--
+1024 | 0.970598 | 327
+512  | 0.970113 | 195
+256  | 0.970142 | 111
+128  | 0.970102 | 78
+64   | 0.970387 | 54
+32   | 0.970986 | 33
+16   | 0.971083 | 33
+
+The best batch size is 128, which results in the lowest validation loss of 0.970102 at 78 epochs.
+
 ## 1.5. Tuning Number of Neurons
+
+### 1.5.1. One Layer
 
 We will tune the number of neurons using ASHA and Optuna. We will try 100 samples in the search space
 ```python
 'n_neurons1': tune.lograndint(10, 1024)
 ```
-We should also change the maximum number of epochs, as using fewer neurons will require more epochs. When 10 neurons are used, the lowest validation loss occurs at around 500 epochs, so we will use this as the maximum. We get 730 neurons, which has a lowest validation loss of 0.969629 at 64 epochs.
+This gives:
+min number of epochs | max number of epochs | neurons | lowest validation loss | lowest val loss epoch
+--|--|--|--|--
+10  | 100 | 275 | 0.970074 | 103
+50  | 100 | 357 | 0.969158 | 92
+100 | 200 | 133 | 0.969888 | 164
+
+The best result is 92 neurons, which has a lowest validation loss of 0.969158 at 92 epochs.
+
+### 1.5.2. Two Layers
+
+We will try 200 samples in the search space 
+```python
+'n_neurons1': tune.lograndint(10, 1024),
+'n_neurons2': tune.lograndint(10, 1024)
+```
+This gives:
+min number of epochs | max number of epochs | neurons | lowest validation loss | lowest val loss epoch
+--|--|--|--|--
+10  | 100 | 247, 36 | 0.971614 | 111
+50  | 100 | 709, 35 | 0.967698 | 78
+100 | 200 | 122, 39 | 0.971639 | 149
+
+The best result is 247 and 36 neurons, which has a lowest validation loss of 0.971614 at 111 epochs.
+
+### 1.6.3. Best Neuron Configuration
+
+Overall, the best neuron configuration is 92 neurons, which has a lowest validation loss of 0.969158 at 92 epochs.
 
 ## 1.6. Tuning Dropout and Regularization
 
 We will tune the the input layer dropout, hidden layer dropout, and regularization using ASHA and Optuna.
 
-### 1.6.1 Tuning All Three
+### 1.6.1. Input Dropout and Hidden Layer Dropout
 
-We will try 500 samples in the search space.
+200 samples
 ```python
-'weight_decay': tune.loguniform(1e-10, 1e-1)
+'weight_decay': 0,
 'input_dropout': tune.uniform(0,1),
 'dropout_p1': tune.uniform(0,1),
 ```
-We will use different values for max epochs as dropout and regularization may make the model require more epochs.
+min number of epochs | max number of epochs | input dropout | drop 1 | lowest validation loss | lowest val loss epoch
+--|--|--|--|--|--
 
-Using 100 max epochs, we get:
-```python
-'weight_decay': 7.105399104365722e-06,
-'input_dropout': 0.07982478972317777,
-'dropout_p1': 0.22514805092457635,
-```
-Lowest validation loss @ epoch: 150, val_loss: 0.969729
-
-Using 200 max epochs, we get:
-```python
-'weight_decay': 4.461930150513e-10,
-'input_dropout': 0.15585825432243816,
-'dropout_p1': 0.06179258545538677,
-```
-Lowest validation loss @ epoch: 113, val_loss: 0.970425
-
-Using 60 min, 200 max epochs:
-```python
-'weight_decay': 4.418152970603916e-05,
-'input_dropout': 0.01612920669501683,
-'dropout_p1': 0.7234163581899548,
-```
-Lowest validation loss @ epoch: 364, val_loss: 0.969591
-
-Using 60 min, 500 max epochs:
-```python
-'weight_decay': 7.046332113490661e-07,
-'input_dropout': 0.28989678133575003,
-'dropout_p1': 0.22498026201894528,
-```
-Lowest validation loss @ epoch: 170, val_loss: 0.970653
-
-### 1.6.2 Tuning Hidden Layer Dropout and Regularization
-
-Let us see what happens if we do not use any input dropout.
-
-Using 60 min, 200 max epochs:
-```python
-'weight_decay': 9.759987185620835e-06,
-'dropout_p1': 0.3889505741231446,
-```
-Lowest validation loss @ epoch: 158, val_loss: 0.968944
-
-### 1.6.3 Tuning Hidden Layer Dropout
-
-Let us see what happens if we do not use any input dropout or regularization.
-
-Using 60 min, 200 max epochs:
-
-```python
-'dropout_p1': 0.3921175181941505,
-```
-Lowest validation loss @ epoch: 158, val_loss: 0.968946
-
-### 1.6.4 Tuning Regularization
-
-Let us see what happens if we do not use any dropout.
-
-'weight_decay': 1.0191951992260768e-08, 
-
-Lowest validation loss @ epoch: 111, val_loss: 0.970299
-
-### 1.6.5 Best Dropout and Regularization Condiguration
-
-After the above testing, the configuration with the lowest validation loss is
-```python
-'weight_decay': 9.759987185620835e-06,
-'dropout_p1': 0.3889505741231446,
-```
-
-## 1.6 Final Parameters
+## 1.7 Final Parameters
 
 For convenience, we list the final parameters here:
 
@@ -211,7 +187,9 @@ For convenience, we list the final parameters here:
 * weight decay: 9.759987185620835e-06,
 * hidden layer dropout: 0.3889505741231446,
 
-## 1.7 Result on Dev Set
+loss: 0.968944
+
+## 1.8 Result on Dev and Test Set
 
 We now use the entire train dataset using the hyperparameters found above and test on the dev set.
 
@@ -237,6 +215,8 @@ To use ordinal classification, we one-hot encode the ratings as follows:
 * 3: [1, 1, 0, 0]
 * 4: [1, 1, 1, 0]
 * 5: [1, 1, 1, 1]
+
+By using mean-squared error as our loss function, our model can learn that, for example, ratings 1 and 5 are "far apart."
 
 ## 2.1. Learning Rate
 
