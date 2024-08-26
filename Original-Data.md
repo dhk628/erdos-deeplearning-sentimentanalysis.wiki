@@ -174,6 +174,9 @@ We will tune the the input layer dropout, hidden layer dropout, and regularizati
 ```
 min number of epochs | max number of epochs | input dropout | drop 1 | lowest validation loss | lowest val loss epoch
 --|--|--|--|--|--
+10  | 100 | 0.09630719138687166  | 0.028077653519844134 | 
+50  | 100 | 
+100 | 200 | 0.025567524883525067 | 0.038714398999867 | 
 
 ## 1.7 Final Parameters
 
@@ -205,7 +208,7 @@ The following diagram graphs the training and validation loss over 200 epochs:
 
 Lowest validation loss is 1.047818 at epoch 116. Using an early stopper with delta=0.05 and patience=2, the training stops at epoch 129, and this will be our final model. The final validation accuracy is 0.532243
 
-On the test set, we get an accuracy of 0.558371.
+Using this model on the test set, we get an accuracy of 0.558371.
 
 # 2. FNN (Ordinal Classification and MSE)
 
@@ -216,11 +219,11 @@ To use ordinal classification, we one-hot encode the ratings as follows:
 * 4: [1, 1, 1, 0]
 * 5: [1, 1, 1, 1]
 
-By using mean-squared error as our loss function, our model can learn that, for example, ratings 1 and 5 are "far apart."
+By using mean-squared error as our loss function, our model can learn that, for example, ratings 1 and 5 are "far apart." The procedure for hyperparameter tuning will be mostly identical to that from the previous section.
 
 ## 2.1. Learning Rate
 
-Using 200 max epochs, we get:
+Using 200 maximum epochs, we get:
 learning rate | highest training acc | highest training acc epoch | highest val acc | highest val acc epoch | final training acc | final val acc
 --|--|--|--|--|--|--
 1e-1 | 0.548058 | 7   | 0.550702 | 7  | 0.498348 | 0.483619
@@ -239,19 +242,17 @@ learning rate | epochs for 60% training accuracy | epochs for 65% training accur
 1e-5 | 283 | N/A | N/A | 0.574883 | 391
 1e-6 | N/A | N/A | N/A | 0.555382 | 499
 
-Using ASHA and Optuna (100 samples)
-
+Let us now use ASHA and Optuna with 100 samples in the search space
 ```python
 tune.loguniform(1e-6, 1e-4)
 ```
+We get:
 min number of epochs | max number of epochs | $\gamma$ | lowest validation loss | lowest val loss epoch
 --|--|--|--|--
 10 | 500 | 3.4003933256295715e-05 | 0.087252 | 93
 60 | 500 | 2.9922013287804104e-05 | 0.087300 | 108
 
-Winner: 3.4003933256295715e-05
-
-Lowest validation loss @ epoch: 93, val_loss: 0.087252
+The best learning rate is 3.4003933256295715e-05, which has the lowest validation loss of 0.087252 at 93 epochs.
 
 ## 2.2. Betas in Adam Optimizer
 
@@ -260,64 +261,60 @@ We will try 100 samples in the search space
 'alpha1': tune.loguniform(1.00e-2, 1.58e-1),
 'alpha2': tune.loguniform(1e-4, 1e-2)
 ```
+We get:
 min number of epochs | max number of epochs | $\alpha_1$ | $\alpha_2$ | lowest validation loss | lowest val loss epoch
 --|--|--|--|--|--
 10  | 200 | 0.07344494001128585 | 0.000442504638714582 | 0.087183 | 94
 100 | 200 | 0.05611061275688786 | 0.002235517644280481 | 0.087245 | 94
 
-Winner: 'alpha1': 0.07344494001128585, 'alpha2': 0.000442504638714582
-
-Lowest validation loss @ epoch: 94, val_loss: 0.087183
+The best values are $\alpha_1 = 0.07344494001128585$ and $\alpha_2 = 0.000442504638714582,$ which gives the lowest validation loss of 0.087183 at 94 epochs.
 
 ## 2.3. Batch Size
 
-```python
-'batch_size': tune.grid_search([1024, 512, 256, 128, 64, 32, 16, 8, 4])
-```
-
-Winner: 64
-
-Lowest validation loss @ epoch: 125, val_loss: 0.087100
+For the batch size, we can again employ a grid search from {1024, 512, 256, 128, 64, 32, 16, 8}, and the best batch size is 64, which has the lowest validation loss of 0.087100 at 125 epochs.
 
 ## 2.4. Number of Neurons
 
 ### 2.4.1. One Layer
 
+We will try 100 samples in the search space
 ```python
 'n_neurons1': tune.lograndint(10, 1024)
 ```
-We will try 100 samples.
-
+We get:
 min number of epochs | max number of epochs | neurons | lowest validation loss | lowest val loss epoch
 --|--|--|--|--
 10 | 200 | 275 | 0.086819 | 194
 10 | 500 | 580 | 0.086869 | 125
 
-Winner: 275 (0.086819)
-
+Using 275 neurons gives the lowest validation loss of 0.086819.
 
 ### 2.4.2. Two Layers
 
-We will try 200 samples.
-
+We will try 200 samples in the search space
 ```python
-'n_neurons1': tune.lograndint(10, 1024)
+'n_neurons1': tune.lograndint(10, 1024),
 'n_neurons2': tune.lograndint(10, 1024)
 ```
+We get:
+min number of epochs | max number of epochs | neurons | lowest validation loss | lowest val loss epoch
+--|--|--|--|--
+10 | 200 | 247, 36  | 0.085231 | 188
+10 | 500 | 384, 788 | 0.085158 | 64
+60 | 200 | 10, 969  | 0.084525 | 188
+60 | 500 | 160, 122 | 0.085019 | 145
 
-min number of epochs | max number of epochs | neurons 1 | neurons 2 | lowest validation loss | lowest val loss epoch
---|--|--|--|--|--
-10 | 200 | 247 | 36  | 0.085231 | 188
-10 | 500 | 384 | 788 | 0.085158 | 64
-60 | 200 | 10  | 969 | 0.084525 | 188
-60 | 500 | 160 | 122 | 0.085019 | 145
-
-Winner: 10, 969 (0.084525)
+Using 10 neurons in the first layer and 969 neurons in the second layer gives the lowest validation loss of 0.084525.
 
 ### 2.4.3. Three Layers
 
-We will try 400 samples.
-
+We will try 400 samples in the search space
+```python
+'n_neurons1': tune.lograndint(10, 1024),
+'n_neurons2': tune.lograndint(10, 1024),
+'n_neurons3': tune.lograndint(10, 1024)
+```
+We get:
 min number of epochs | max number of epochs | neurons | lowest validation loss | lowest val loss epoch
 --|--|--|--|--
 10 | 200 | 247, 36, 27    | 0.085206 | 213
@@ -325,7 +322,7 @@ min number of epochs | max number of epochs | neurons | lowest validation loss |
 50 | 200 | 121, 10, 245   | 0.084684 | 145
 50 | 500 | 350, 583, 315  | 0.085582 | 52
 
-Winner: 121, 10, 245 (0.084684)
+Using 121, 10, and 245 gives the lowest validation loss of 0.084684.
 
 ### 2.4.4. Best Neuron Configuration
 
@@ -344,13 +341,14 @@ We will try 800 samples in the search space
 'dropout_p1': tune.uniform(0,1),
 'dropout_p2': tune.uniform(0,1),
 ```
+We get:
 
 min number of epochs | max number of epochs | regularization | input dropout | dropout 1 | dropout 2 | lowest validation loss | lowest val loss epoch
 --|--|--|--|--|--|--|--
 10 | 200 | 2.1226723270072653e-10 | 0.24793818983893895 | 0.026378111443444645 | 0.11331505085244298   | 0.083271 | 345
 10 | 500 | 6.904273397215365e-06 | 0.18517303659457787 | 0.028157294351291273 | 0.0019487316677857455 | 0.083605 | 343
 
-Lowest validation loss: 0.083271
+The lowest validation loss achieved is 0.083271.
 
 ### 3.4.2. Tuning Only Regularization
 
@@ -358,13 +356,14 @@ We will try 100 samples in the search space
 ```python
 'weight_decay': tune.loguniform(1e-10, 1e-1),
 ```
+We get:
 
 min number of epochs | max number of epochs | regularization | lowest validation loss | lowest val loss epoch
 --|--|--|--|--
 10 | 200 | 3.760572921733356e-08 | 0.084591 | 188
 10 | 500 | 6.169063238171836e-06 | 0.085015 | 167
 
-Lowest validation loss: 0.084591
+The lowest validation loss achieved is 0.084591.
 
 ### 3.4.3. Tuning Only Dropout
 
@@ -374,6 +373,7 @@ We will try 400 samples in the search space
 'dropout_p1': tune.uniform(0,1),
 'dropout_p2': tune.uniform(0,1),
 ```
+We get:
 
 min number of epochs | max number of epochs | input dropout | dropout 1 | dropout 2 | lowest validation loss | lowest val loss epoch
 --|--|--|--|--|--|--
@@ -381,7 +381,7 @@ min number of epochs | max number of epochs | input dropout | dropout 1 | dropou
 10 | 500 | 0.3924090355094955 | 0.020485448920360944 | 0.047211967470351494 | 0.083202 | 429
 10 | 700 | 0.42577326992061393 | 0.02274553556681143 | 0.14641502389089697  | 0.083225 | 477
 
-Lowest validation loss: 0.083202
+The lowest validation loss achieved is 0.083202.
 
 ### 3.4.4. Tuning Only Hidden Layer Dropout
 
@@ -390,13 +390,14 @@ We will try 200 samples in the search space
 'dropout_p1': tune.uniform(0,1),
 'dropout_p2': tune.uniform(0,1),
 ```
+We get:
 
 min number of epochs | max number of epochs | dropout 1 | dropout 2 | lowest validation loss | lowest val loss epoch
 --|--|--|--|--|--
 10 | 200 | 0.04079526509070498 | 0.3040934780851503  | 0.084056 | 205
 10 | 500 | 0.022537681739611393 | 0.6320074930035438 | 0.084863 | 213
 
-Lowest validation loss: 0.084056
+The lowest validation loss achieved is 0.084056.
 
 ### 3.4.5. Tuning Regularization and Hidden Layer Dropout
 
@@ -406,13 +407,14 @@ We will try 400 samples in the search space
 'dropout_p1': tune.uniform(0,1),
 'dropout_p2': tune.uniform(0,1),
 ```
+We get:
 
 min number of epochs | max number of epochs | regularization | dropout 1 | dropout 2 | lowest validation loss | lowest val loss epoch
 --|--|--|--|--|--|--
 10 | 200 | 0.0003947566873605048 | 0.09672540823180932 | 0.14465565219379203 | 0.085052 | 460
 10 | 500 | 7.848816224059121e-09 | 0.017982190397374538 | 0.08531847450130656 | 0.084787 | 176
 
-Lowest validation loss: 0.084787
+The lowest validation loss achieved is 0.084787.
 
 ### 3.4.6. Best Regularization and Dropout Configuration
 
@@ -420,9 +422,11 @@ We achieve the lowest validation loss of 0.083202 when we do not use regularizat
 * input dropout: 0.3924090355094955
 * dropout 1: 0.020485448920360944
 * dropout 2: 0.047211967470351494
+In that case, the lowest validation loss is 0.083202.
 
 ## 3.5. Final Parameters
 
+The best hyperparameters are:
 * 'lr': 3.4003933256295715e-05,
 * 'alpha1': 0.07344494001128585,
 * 'alpha2': 0.000442504638714582,
@@ -433,8 +437,9 @@ We achieve the lowest validation loss of 0.083202 when we do not use regularizat
 * 'input_dropout': 0.3924090355094955,
 * 'dropout_p1': 0.020485448920360944,
 * 'dropout_p2': 0.047211967470351494,
+which gives the lowest validation loss of 0.083202.
 
-## 3.6. Result on Dev Set
+## 3.6. Result on Dev and Test Set
 
 We now use the entire train dataset using the hyperparameters found above and test on the dev set.
 
@@ -450,4 +455,4 @@ The following diagram graphs the training and validation loss over 200 epochs:
 
 Using an early stopper with delta=0.001 and patience=2, the training stops at epoch 185, and this will be our final model. The final validation accuracy is 0.525886.
 
-On the test set, we get an accuracy of 0.558824
+Using this model on the test set, we get an accuracy of 0.558824.
