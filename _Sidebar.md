@@ -1,4 +1,4 @@
-- [Home](Home)
+- [Introduction](Introduction)
 - [Original Data](Original-Data)
     - [FNN (Regular Classification)](Original-Data#1-fnn-regular-classification)
     - [FNN (Ordinal Classication and MSE)](Original-Data#2-fnn-ordinal-classification-and-mse)
