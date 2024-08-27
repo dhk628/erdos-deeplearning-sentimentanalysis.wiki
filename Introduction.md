@@ -6,8 +6,20 @@ According to the [leader board](https://paperswithcode.com/sota/sentiment-analys
 
 ### 1. Storing data into text files
 
-``import pytreebank # API version for SST-5 from https://pypi.org/project/pytreebank/
+```
+import pytreebank # API version for SST-5 from https://pypi.org/project/pytreebank/
 import sys
-import os``
+import os
 
 dataset = pytreebank.load_sst()
+out_path = os.path.join('sst_{}.txt')
+
+for category in ['train', 'test', 'dev']:
+    with open(out_path.format(category), 'w+') as outfile:
+        for item in dataset[category]:
+            outfile.write("__label__{}\t{}\n".format(
+                item.to_labeled_lines()[0][0] + 1,
+                item.to_labeled_lines()[0][1]
+            ))
+```
+
