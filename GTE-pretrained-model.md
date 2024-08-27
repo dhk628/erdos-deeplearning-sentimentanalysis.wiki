@@ -266,7 +266,9 @@ The following diagram graphs the training and validation loss over 200 epochs:
 
 Lowest validation loss is 1.050044 at epoch 116. Using an early stopper with delta=0.005 and patience=2, the training stops at epoch 150, and this will be our final model. The final validation accuracy is 0.528610.
 
-Using this model on the test set, we get an accuracy of 0.562443.
+Using this model on the test set, we get an accuracy of 0.562443. The following is the confusion matrix on the test set:
+
+![image](images/original/test_cm.png)
 
 # 2. FNN (Ordinal Classification and MSE)
 
@@ -515,7 +517,9 @@ The following diagram graphs the training and validation loss over 200 epochs:
 
 Using an early stopper with delta=0.001 and patience=2, the training stops at epoch 185, and this will be our final model. The final validation accuracy is 0.525886.
 
-Using this model on the test set, we get an accuracy of 0.558824.
+Using this model on the test set, we get an accuracy of 0.558824. The following is the confusion matrix on the test set:
+
+![image](images/original_coral/test_cm.png)
 
 # 3. Summary
 
