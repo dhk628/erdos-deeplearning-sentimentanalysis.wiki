@@ -23,3 +23,66 @@ for category in ['train', 'test', 'dev']:
             ))
 ```
 
+Number of training data: 8544
+
+Number of validation data: 1101
+
+Number of test data: 2210
+
+### 2. Making data frames
+
+```
+import pandas as pd
+from tqdm import tqdm
+from tqdm import trange
+
+df_train = pd.read_csv("sst_train.txt", sep="\t", header=None, names=['label','text'], encoding='latin-1')
+df_train['label'] = df_train['label'].str.replace("__label__","")
+
+df_dev = pd.read_csv("sst_dev.txt", sep="\t", header=None, names=['label','text'], encoding='latin-1')
+df_dev['label'] = df_dev['label'].str.replace("__label__","")
+
+df_test = pd.read_csv("sst_test.txt", sep="\t", header=None, names=['label','text'], encoding='latin-1')
+df_test['label'] = df_test['label'].str.replace("__label__","")
+```
+
+### 3. Vectorizing sentences using a pretrained GTE model
+
+```
+from sentence_transformers import SentenceTransformer
+
+# function that vectorizes a sentence
+
+def get_sentence_embedding(text, sentence_model):
+    if not text.strip(): 
+    #.strip() gets rid of new lines
+        print("Attempted to get embedding for empty text.")
+        return []
+
+    embedding = sentence_model.encode(text)
+
+    return embedding.tolist()
+
+# Loading pretrained GTE model for generating sentence embeddings
+gte_model = SentenceTransformer('thenlper/gte-large')
+
+tqdm.pandas()
+df_train['vector_gte'] = df_train['text'].progress_apply(lambda x: get_sentence_embedding(x, gte_model))
+df_dev['vector_gte'] = df_dev['text'].progress_apply(lambda x: get_sentence_embedding(x, gte_model))
+df_test['vector_gte'] = df_test['text'].progress_apply(lambda x: get_sentence_embedding(x, gte_model))
+
+df_train['label'] = df_train['label'].astype(int)
+df_dev['label'] = df_dev['label'].astype(int)
+df_test['label'] = df_test['label'].astype(int)
+
+df_train.to_parquet("SST-5_train_gte.parquet")
+df_dev.to_parquet("SST-5_validation_gte.parquet")
+df_test.to_parquet("SST-5_test_gte.parquet")
+```
+
+Of course, once we save the files as above, we just load them instead of generating them again:
+```
+df_train = pd.read_parquet("SST-5_train_gte.parquet")
+df_dev = pd.read_parquet("SST-5_validation_gte.parquet")
+df_test = pd.read_parquet("SST-5_test_gte.parquet")
+```
