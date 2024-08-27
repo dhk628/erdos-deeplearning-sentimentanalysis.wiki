@@ -9,9 +9,9 @@ When needed, we also use [Asynchronous Successive Halving Algorithm](https://arx
 For hyperparameter tuning, we further split the training data into a 85/15 split for validation.
 
 To first choose the optimizer, we use a FNN with one layer with
-* learning rate = 1e-3
-* batch size = 32
-* 512 neurons
+* learning rate = 1e-3;
+* batch size = 32;
+* 512 neurons.
 
 We will use cross-entropy as the loss function.
 
