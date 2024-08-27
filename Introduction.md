@@ -1,8 +1,16 @@
 ## Stanford Sentiment Treebank with 5 labels (SST-5)
 
-The [SST-5](https://paperswithcode.com/dataset/sst-5), or Stanford Sentiment Treebank with 5 labels, is a dataset utilized for sentiment analysis. It contains 11,855 individual sentences sourced from movie reviews, along with 215,154 unique phrases from parse trees. These phrases are annotated by three human judges and are categorized as negative, somewhat negative, neutral, somewhat positive, or positive. This fine-grained labeling is what gives the dataset its name, SST-5.
+The [SST-5](https://paperswithcode.com/dataset/sst-5), or Stanford Sentiment Treebank with 5 labels, is a dataset utilized for sentiment analysis. It contains 11,855 individual sentences sourced from movie reviews, along with 215,154 unique phrases from parse trees. These phrases are annotated by three human judges and are categorized as negative, somewhat negative, neutral, somewhat positive, or positive. This fine-grained labeling is what gives the dataset its name, SST-5. We shall also use the following terminology to mean the five categories:
+
+* 5-star := positive 
+* 4-star := somewhat positive
+* 3-star := neutral
+* 2-star := somewhat negative
+* 1-star := negative
 
 According to the [leader board](https://paperswithcode.com/sota/sentiment-analysis-on-sst-5-fine-grained/), the highest accuracy on the test set is 59.8, but more interestingly, the model that obtained 5th rank with accuracy of 55.5 only used BERT Large model with dropouts. The purpose of our project is to see if we can achieve to be in top 5 of the leader board by hyperparameter tuning (on learning rate and hyperparameters of Adam optimizer) and fine-tuning.
+
+The following are basic preparatory codes:
 
 ### 1. Storing data into text files
 
@@ -86,3 +94,22 @@ df_train = pd.read_parquet("SST-5_train_gte.parquet")
 df_dev = pd.read_parquet("SST-5_validation_gte.parquet")
 df_test = pd.read_parquet("SST-5_test_gte.parquet")
 ```
+
+### 4. Fine-tuning pretrained GTE model
+
+```
+# texts[0] contains label 1
+# ...
+# texts[4] contains label 5
+
+texts = []
+
+for i in range(5):
+    texts.append( df_train[df_train['label'] == i+1]['text'].tolist() )
+```
+
+Number of 1-star ratings: 1092
+Number of 2-star ratings: 2218
+Number of 3-star ratings: 1624
+Number of 4-star ratings: 2322
+Number of 5-star ratings: 1288
