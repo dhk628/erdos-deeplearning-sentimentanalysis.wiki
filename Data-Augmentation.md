@@ -1,6 +1,6 @@
 # 1. Testing with Logistic Regression
 
-We use the [nlpaug](https://nlpaug.readthedocs.io/en/latest/) package to augment our textual data. There are many methods of augmenting textual data, and we will choose the best one by running the data augmentation 10 times, then using logistic regression. Note that without data augmentation, logistic regression gives an accuracy of 0.5678627145085804.
+We use the [``nlpaug``](https://nlpaug.readthedocs.io/en/latest/) package to augment our textual data. There are many methods of augmenting textual data, and we will choose the best one by running the data augmentation 10 times, then using logistic regression. Note that without data augmentation, logistic regression gives an accuracy of 0.5678627145085804.
 
 ## 1.1. Character Augmentation
 ```python
