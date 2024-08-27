@@ -31,11 +31,9 @@ for category in ['train', 'test', 'dev']:
             ))
 ```
 
-Number of training data: 8544
-
-Number of validation data: 1101
-
-Number of test data: 2210
+* Number of training data: 8544
+* Number of validation data: 1101
+* Number of test data: 2210
 
 ### 2. Making data frames
 
@@ -108,8 +106,8 @@ for i in range(5):
     texts.append( df_train[df_train['label'] == i+1]['text'].tolist() )
 ```
 
-Number of 1-star ratings: 1092
-Number of 2-star ratings: 2218
-Number of 3-star ratings: 1624
-Number of 4-star ratings: 2322
-Number of 5-star ratings: 1288
+* Number of 1-star ratings: 1092
+* Number of 2-star ratings: 2218
+* Number of 3-star ratings: 1624
+* Number of 4-star ratings: 2322
+* Number of 5-star ratings: 1288
