@@ -11,6 +11,8 @@ To first choose the optimizer, we use a FNN with one layer with
 * batch size = 32
 * 512 neurons
 
+We will use cross-entropy as the loss function.
+
 ## 1.1. Optimizer
 
 We only compare the Adam optimizer and the stochastic gradient descent (SGD) optimizer with Nesterov momentum = 0.9, as these are two of the most used optimizers. The Adam optimizer gave a 59.8% accuracy in 10 epochs, whereas the SGD optimizer had a 56.5% accuracy even after 200 epochs. Therefore, we will henceforth use the Adam optimizer.
@@ -224,23 +226,27 @@ We will try 400 samples in the search space
 'dropout_p1': tune.uniform(0,1),
 ```
 We get:
-min number of epochs | max number of epochs | weight decay | drop 1 | lowest validation loss | lowest val loss epoch
+min number of epochs | max number of epochs | weight decay | input dropout | drop 1 | lowest validation loss | lowest val loss epoch
 --|--|--|--|--|--
-100 | 200 | 
+100 | 200 | 2.0110265934663643e-05 | 1.9529269378041475e-05 | 0.0279952124346866 | 0.968790 | 213
+
+### 1.6.5. Best Regularization and Dropout Configuration
+
+Overall, we get the lowest validation loss of 0.968572 when the weight decay is 3.635492029683528e-06 and the hidden layer dropout is 0.04924066174932384.
 
 ## 1.7 Final Parameters
 
 For convenience, we list the final parameters here:
 
 * learning rate: 6.824866440447709e-05
-* $\alpha_1$: 0.07344494001128585
-* $\alpha_2$: 0.000442504638714582
+* $\alpha_1$: 0.1
+* $\alpha_2$: 0.01
 * batch size: 128
-* number of neurons: 251
-* weight decay: 9.759987185620835e-06
-* hidden layer dropout: 0.3889505741231446
+* number of neurons: 92
+* weight decay: 3.635492029683528e-06
+* hidden layer dropout: 0.04924066174932384.
 
-The lowest validation loss is 0.968944.
+The lowest validation loss is 0.968572.
 
 ## 1.8 Result on Dev and Test Set
 
@@ -256,9 +262,9 @@ The following diagram graphs the training and validation loss over 200 epochs:
 
 ![image](images/original/dev_200_loss.png)
 
-Lowest validation loss is 1.047818 at epoch 116. Using an early stopper with delta=0.05 and patience=2, the training stops at epoch 129, and this will be our final model. The final validation accuracy is 0.532243
+Lowest validation loss is 1.050044 at epoch 116. Using an early stopper with delta=0.005 and patience=2, the training stops at epoch 150, and this will be our final model. The final validation accuracy is 0.528610.
 
-Using this model on the test set, we get an accuracy of 0.558371.
+Using this model on the test set, we get an accuracy of 0.562443.
 
 # 2. FNN (Ordinal Classification and MSE)
 
@@ -269,7 +275,9 @@ To use ordinal classification, we one-hot encode the ratings as follows:
 * 4: [1, 1, 1, 0]
 * 5: [1, 1, 1, 1]
 
-By using mean-squared error as our loss function, our model can learn that, for example, ratings 1 and 5 are "far apart." The procedure for hyperparameter tuning will be mostly identical to that from the previous section.
+The one-hot encodings can be converted back into ratings via the ``proba_to_label`` function in the ``CORAL`` package. [CORAL](https://doi.org/10.1016/j.patrec.2020.11.008) is a method for ordinal regression that addresses the rank inconsistency issue of other ordinal regression methods.
+
+By using mean-squared error as our loss function, our model can hopefully learn that, for example, ratings 1 and 5 are "far apart." The procedure for hyperparameter tuning will be mostly identical to that from the previous section.
 
 ## 2.1. Learning Rate
 
@@ -510,3 +518,5 @@ Using this model on the test set, we get an accuracy of 0.558824.
 # 3. Summary
 
 We do not get very good results when training a FNN on the original data, possibly due to the severe overfitting. We can try to lessen the overfitting problem by feature reduction or data augmentation. We could also improve the vectorization itself by fine-tuning the sentence transformer.
+
+Note that although ordinal regression with MSE gave a lower accuracy than regular classification, there are other frameworks that we can try in the future: we could use the CORAL loss function or the [CORN](https://arxiv.org/abs/2111.08851) framework.
