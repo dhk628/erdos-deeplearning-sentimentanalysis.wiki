@@ -111,3 +111,85 @@ for i in range(5):
 * Number of 3-star ratings: 1624
 * Number of 4-star ratings: 2322
 * Number of 5-star ratings: 1288
+
+**Remark**. For fine-tuning, we reduce the bias in the amount of training data, we random under-sample as follows:
+
+```
+import random
+random.seed(100) # setting the random seed
+
+sampled_texts = []
+for i in range(5):
+    sampled_texts.append(random.sample(texts[i], 1092))
+```
+
+* Number of 1-star rating samples: 1092
+* Number of 2-star rating samples: 1092
+* Number of 3-star rating samples: 1092
+* Number of 4-star rating samples: 1092
+* Number of 5-star rating samples: 1092
+
+```
+from datasets import Dataset
+from datasets import concatenate_datasets # https://huggingface.co/docs/datasets/
+
+# creating anchor-positive dataset that separates rating 5 from rating 1
+# 1092 / 2 = 546
+
+dataset_5_from_1_first = Dataset.from_dict({
+    'anchor': sampled_texts[4][:546], # index 4 means rating 5
+    'positive': sampled_texts[4][546:],
+    'negative': sampled_texts[0][:546] # index 0 means rating 1
+})
+
+dataset_5_from_1_second = Dataset.from_dict({
+    'anchor': sampled_texts[4][:546],
+    'positive': sampled_texts[4][546:],
+    'negative': sampled_texts[0][546:]
+})
+
+# creating anchor-positive dataset that separates rating 5 from rating 2
+# 1092 / 2 = 546
+
+dataset_5_from_2_first = Dataset.from_dict({
+    'anchor': sampled_texts[4][:546],
+    'positive': sampled_texts[4][546:],
+    'negative': sampled_texts[1][:546] # idx 1 means rating 2
+})
+
+dataset_5_from_2_second = Dataset.from_dict({
+    'anchor': sampled_texts[4][:546],
+    'positive': sampled_texts[4][546:],
+    'negative': sampled_texts[1][546:] # idx 1 means rating 2
+})
+
+# creating anchor-positive dataset that separates rating 1 from rating 5
+# 1092 / 2 = 546
+
+dataset_1_from_5_first = Dataset.from_dict({
+    'anchor': sampled_texts[0][:546],
+    'positive': sampled_texts[0][546:],
+    'negative': sampled_texts[4][:546]
+})
+
+dataset_1_from_5_second = Dataset.from_dict({
+    'anchor': sampled_texts[0][:546],
+    'positive': sampled_texts[0][546:],
+    'negative': sampled_texts[4][546:]
+})
+
+# creating anchor-positive dataset that separates rating 1 from rating 4
+# 1092 / 2 = 546
+
+dataset_1_from_4_first = Dataset.from_dict({
+    'anchor': sampled_texts[0][:546],
+    'positive': sampled_texts[0][546:],
+    'negative': sampled_texts[3][:546]
+})
+
+dataset_1_from_4_second = Dataset.from_dict({
+    'anchor': sampled_texts[0][:546],
+    'positive': sampled_texts[0][546:],
+    'negative': sampled_texts[3][546:]
+})
+```
