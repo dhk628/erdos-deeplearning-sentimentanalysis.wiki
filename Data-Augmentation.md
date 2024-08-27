@@ -1,6 +1,6 @@
 # 1. Testing with Logistic Regression
 
-We use ``nlpaug`` to augment our text data. There are many methods of augmenting textual data, and we will choose the best one by running the data augmentation 10 times, then using logistic regression. Note that without data augmentation, logistic regression gives an accuracy of 0.5678627145085804.
+We use the [nlpaug](https://nlpaug.readthedocs.io/en/latest/) package to augment our textual data. There are many methods of augmenting textual data, and we will choose the best one by running the data augmentation 10 times, then using logistic regression. Note that without data augmentation, logistic regression gives an accuracy of 0.5678627145085804.
 
 ## 1.1. Character Augmentation
 ```python
@@ -283,9 +283,9 @@ Accuracy: 0.549142
 
 The best performing augmenter was the synonym augmenter using wordnet, so we will use this in the following sections.
 
-# 2. FNN with One Layer (Regular Classification)
+# 2. FNN (Regular Classification)
 
-## 2.1. Tuning Learning Rate
+## 2.1. Learning Rate
 
 Let $\gamma$ be the learning rate. Using 512 neurons, a batch size of 32, and 100 max epochs, we get:
 
@@ -334,10 +334,4 @@ learning rate | epochs for 60% training accuracy | epochs for 65% training accur
 1.58e-6
 1.00e-6
 
-## 2.2. Tuning Optimizer
-
-## 2.3. Tuning Batch Size
-
-## 2.4. Tuning Number of Neurons
-
-## 2.5 Tuning Dropout and Regularization
+--Work in Progress--

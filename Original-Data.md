@@ -166,31 +166,81 @@ We will tune the the input layer dropout, hidden layer dropout, and regularizati
 
 ### 1.6.1. Input Dropout and Hidden Layer Dropout
 
-200 samples
+We will try 200 samples in the search space
 ```python
 'weight_decay': 0,
 'input_dropout': tune.uniform(0,1),
 'dropout_p1': tune.uniform(0,1),
 ```
+We get:
 min number of epochs | max number of epochs | input dropout | drop 1 | lowest validation loss | lowest val loss epoch
 --|--|--|--|--|--
-10  | 100 | 0.09630719138687166  | 0.028077653519844134 | 
-50  | 100 | 
-100 | 200 | 0.025567524883525067 | 0.038714398999867 | 
+10  | 100 | 0.09630719138687166  | 0.028077653519844134 | 0.969877 | 188
+50  | 100 | 0.026289544581485136 | 0.006453374219829278 | 0.969352 | 188
+100 | 200 | 0.025567524883525067 | 0.038714398999867    | 0.968938 | 188
+
+The lowest validation loss achieved is 0.968938.
+
+### 1.6.2. Hidden Layer Dropout
+
+We will try 100 samples in the search space
+```python
+'weight_decay': 0,
+'input_dropout': 0,
+'dropout_p1': tune.uniform(0,1),
+```
+We get:
+min number of epochs | max number of epochs | drop 1 | lowest validation loss | lowest val loss epoch
+--|--|--|--|--
+10  | 100 | 0.02920522010344671  | 0.969095 | 213
+50  | 100 | 0.029143519895261035 | 0.969003 | 223
+100 | 200 | 0.05171131470285568  | 0.968674 | 223
+
+The lowest validation loss achieved is 0.968674.
+
+### 1.6.3. Regularization and Hidden Layer Dropout
+
+We will try 200 samples in the search space
+```python
+'weight_decay': tune.loguniform(1e-10, 1e-1),
+'input_dropout': 0,
+'dropout_p1': tune.uniform(0,1),
+```
+We get:
+min number of epochs | max number of epochs | weight decay | drop 1 | lowest validation loss | lowest val loss epoch
+--|--|--|--|--|--
+10  | 100 | 9.402132084151854e-07 | 0.0042033268181133395 | 0.969396 | 188
+50  | 100 | 8.79767668843743e-07  | 0.030470236425742685  | 0.969198 | 188
+100 | 200 | 3.635492029683528e-06 | 0.04924066174932384   | 0.968572 | 213
+
+The lowest validation loss achieved is 0.968572.
+
+### 1.6.4. Tuning Regularization, Input Dropout, and Hidden Layer Dropout
+
+We will try 400 samples in the search space
+```python
+'weight_decay': tune.loguniform(1e-10, 1e-1),
+'input_dropout': tune.uniform(0,1),
+'dropout_p1': tune.uniform(0,1),
+```
+We get:
+min number of epochs | max number of epochs | weight decay | drop 1 | lowest validation loss | lowest val loss epoch
+--|--|--|--|--|--
+100 | 200 | 
 
 ## 1.7 Final Parameters
 
 For convenience, we list the final parameters here:
 
 * learning rate: 6.824866440447709e-05
-* $\alpha_1$: 0.07344494001128585,
-* $\alpha_2$: 0.000442504638714582,
-* batch size: 128,
-* number of neurons: 251,
-* weight decay: 9.759987185620835e-06,
-* hidden layer dropout: 0.3889505741231446,
+* $\alpha_1$: 0.07344494001128585
+* $\alpha_2$: 0.000442504638714582
+* batch size: 128
+* number of neurons: 251
+* weight decay: 9.759987185620835e-06
+* hidden layer dropout: 0.3889505741231446
 
-loss: 0.968944
+The lowest validation loss is 0.968944.
 
 ## 1.8 Result on Dev and Test Set
 
@@ -328,11 +378,11 @@ Using 121, 10, and 245 gives the lowest validation loss of 0.084684.
 
 We achieve the lowest validation loss of 0.084525 when there are two layers with 10 and 969 neurons.
 
-## 3.4. Dropout and Regularization
+## 2.4. Dropout and Regularization
 
 We will tune the input dropout layer, the two hidden layer dropouts, and regularization.
 
-### 3.4.1. Tuning All Four
+### 2.4.1. Tuning All Four
 
 We will try 800 samples in the search space
 ```python
@@ -350,7 +400,7 @@ min number of epochs | max number of epochs | regularization | input dropout | d
 
 The lowest validation loss achieved is 0.083271.
 
-### 3.4.2. Tuning Only Regularization
+### 2.4.2. Tuning Only Regularization
 
 We will try 100 samples in the search space
 ```python
@@ -365,7 +415,7 @@ min number of epochs | max number of epochs | regularization | lowest validation
 
 The lowest validation loss achieved is 0.084591.
 
-### 3.4.3. Tuning Only Dropout
+### 2.4.3. Tuning Only Dropout
 
 We will try 400 samples in the search space
 ```python
@@ -383,7 +433,7 @@ min number of epochs | max number of epochs | input dropout | dropout 1 | dropou
 
 The lowest validation loss achieved is 0.083202.
 
-### 3.4.4. Tuning Only Hidden Layer Dropout
+### 2.4.4. Tuning Only Hidden Layer Dropout
 
 We will try 200 samples in the search space
 ```python
@@ -399,7 +449,7 @@ min number of epochs | max number of epochs | dropout 1 | dropout 2 | lowest val
 
 The lowest validation loss achieved is 0.084056.
 
-### 3.4.5. Tuning Regularization and Hidden Layer Dropout
+### 2.4.5. Tuning Regularization and Hidden Layer Dropout
 
 We will try 400 samples in the search space
 ```python
@@ -416,7 +466,7 @@ min number of epochs | max number of epochs | regularization | dropout 1 | dropo
 
 The lowest validation loss achieved is 0.084787.
 
-### 3.4.6. Best Regularization and Dropout Configuration
+### 2.4.6. Best Regularization and Dropout Configuration
 
 We achieve the lowest validation loss of 0.083202 when we do not use regularization and use the following dropouts:
 * input dropout: 0.3924090355094955
@@ -424,7 +474,7 @@ We achieve the lowest validation loss of 0.083202 when we do not use regularizat
 * dropout 2: 0.047211967470351494
 In that case, the lowest validation loss is 0.083202.
 
-## 3.5. Final Parameters
+## 2.5. Final Parameters
 
 The best hyperparameters are:
 * 'lr': 3.4003933256295715e-05,
@@ -439,7 +489,7 @@ The best hyperparameters are:
 * 'dropout_p2': 0.047211967470351494,
 which gives the lowest validation loss of 0.083202.
 
-## 3.6. Result on Dev and Test Set
+## 2.6. Result on Dev and Test Set
 
 We now use the entire train dataset using the hyperparameters found above and test on the dev set.
 
