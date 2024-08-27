@@ -281,3 +281,23 @@ trainer.save_model('./fine_tuned_gte_august22') # save the model
 **Remark**. After saving, we can just run the following without training again:
 `fine_tuned_model = SentenceTransformer('./fine_tuned_gte_august22')`
 
+```
+# fine-tuned vectorization:
+
+df_train['vector_ft'] = df_train['text'].progress_apply(lambda x: get_sentence_embedding(x, fine_tuned_model))
+df_dev['vector_ft'] = df_dev['text'].progress_apply(lambda x: get_sentence_embedding(x, fine_tuned_model))
+df_test['vector_ft'] = df_test['text'].progress_apply(lambda x: get_sentence_embedding(x, fine_tuned_model))
+
+# saving:
+
+df_train.to_parquet("SST-5_train_august27.parquet")
+df_dev.to_parquet("SST-5_validation_august27.parquet")
+df_test.to_parquet("SST-5_test_august27.parquet")
+```
+
+**Remark**. After saving, we instead load as follows:
+```
+df_train = pd.read_parquet("SST-5_train_august27.parquet")
+df_dev = pd.read_parquet("SST-5_validation_august27.parquet")
+df_test = pd.read_parquet("SST-5_test_august27.parquet")
+```
