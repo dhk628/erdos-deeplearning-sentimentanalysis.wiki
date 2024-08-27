@@ -1,4 +1,4 @@
-# 1. FNN with One Layer (Regular Classification)
+# 1. FNN (Regular Classification)
 We use feedforward neural networks (FNN) to conduct some preliminary investigation on the SST-5 dataset.
 The train set has 8.5k samples, whereas GTE produces 1024-dimensional vectors, so it is expected that a dense neural network will quickly overfit.
 We use [Ray Tune](https://docs.ray.io/en/latest/tune/index.html) for hyperparameter tuning.
