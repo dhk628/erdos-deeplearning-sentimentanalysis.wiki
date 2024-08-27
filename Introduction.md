@@ -93,7 +93,7 @@ df_dev = pd.read_parquet("SST-5_validation_gte.parquet")
 df_test = pd.read_parquet("SST-5_test_gte.parquet")
 ```
 
-### 4. Fine-tuning pretrained GTE model
+### 4. Fine-tuning pretrained GTE model: random under-sampling
 
 ```
 # texts[0] contains label 1
@@ -128,6 +128,8 @@ for i in range(5):
 * Number of 3-star rating samples: 1092
 * Number of 4-star rating samples: 1092
 * Number of 5-star rating samples: 1092
+
+### 5. Fine-tuning pretrained GTE model: creating dataset
 
 ```
 from datasets import Dataset
@@ -193,3 +195,89 @@ dataset_1_from_4_second = Dataset.from_dict({
     'negative': sampled_texts[3][546:]
 })
 ```
+
+We then concatenate datasets:
+```
+train_dataset = concatenate_datasets(
+    [
+        dataset_5_from_1_first,
+        dataset_5_from_1_second,
+        dataset_5_from_2_first,
+        dataset_5_from_2_second,
+        dataset_1_from_5_first,
+        dataset_1_from_5_second,
+        dataset_1_from_4_first,
+        dataset_1_from_4_second
+    ])
+```
+
+### 6. Fine-tuning pretrained GTE model: freezing and unfreezing some fully connected layers
+
+`auto_model = gte_model._first_module().auto_model`
+
+![image](https://github.com/user-attachments/assets/d06ee106-e581-460e-8457-01be15772d04)
+
+**Freezing**:
+```
+for name, param in auto_model.named_parameters():
+    param.requires_grad = False
+```
+
+***Unfreezing**:
+```
+for name, param in auto_model.named_parameters():
+    for i in range(20, 24):
+        if name == f'encoder.layer.{i}.output.dense.weight':
+            param.requires_grad = True
+        elif name == f'encoder.layer.{i}.output.dense.bias':
+            param.requires_grad = True
+        elif name == f'encoder.layer.{i}.intermediate.dense.weight':
+            param.requires_grad = True
+        elif name == f'encoder.layer.{i}.intermediate.dense.bias':
+            param.requires_grad = True
+```
+
+### 7. Fine-tuning pretrained GTE model: training unfrozen layers
+```
+from sentence_transformers import SentenceTransformerTrainer, SentenceTransformerTrainingArguments, losses
+from sentence_transformers.training_args import BatchSamplers
+
+# https://www.sbert.net/docs/sentence_transformer/training_overview.html
+
+loss = losses.MultipleNegativesRankingLoss(gte_model)
+
+# https://sbert.net/docs/package_reference/sentence_transformer/losses.html#multiplenegativesrankingloss
+# https://arxiv.org/pdf/1705.00652 -- Section 4.4
+
+# https://www.sbert.net/docs/package_reference/sentence_transformer/training_args.html#sentence_transformers.training_args.SentenceTransformerTrainingArguments
+
+args = SentenceTransformerTrainingArguments(
+    # Required parameter:
+    output_dir="models/fine_tuned_gte",
+
+    # Optional training parameters:
+    num_train_epochs=3, # default 3
+    per_device_train_batch_size=16,
+    per_device_eval_batch_size=16,
+    learning_rate=2e-5, # default 5e-5
+    warmup_ratio=0.1, # Ratio of total training steps used for a linear warmup from 0 to learning_rate
+    fp16=True,  # Set to False if you get an error that your GPU can't run on FP16
+    bf16=False,  # Set to True if you have a GPU that supports BF16
+    batch_sampler=BatchSamplers.NO_DUPLICATES  # MultipleNegativesRankingLoss benefits from no duplicate samples in a batch
+)
+
+trainer = SentenceTransformerTrainer(
+    model = gte_model,
+    train_dataset=train_dataset,
+    loss=loss,
+    args=args
+)
+
+trainer.train() # fine-tuning happens here
+
+trainer.save_model('./fine_tuned_gte_august22') # save the model
+```
+
+**Remark**. After saving, we can just run the following without training again:
+`fine_tuned_model = SentenceTransformer('./fine_tuned_gte_august22')`
+
