@@ -506,3 +506,7 @@ The following diagram graphs the training and validation loss over 200 epochs:
 Using an early stopper with delta=0.001 and patience=2, the training stops at epoch 185, and this will be our final model. The final validation accuracy is 0.525886.
 
 Using this model on the test set, we get an accuracy of 0.558824.
+
+# 3. Summary
+
+We do not get very good results when training a FNN on the original data, possibly due to the severe overfitting. We can try to lessen the overfitting problem by feature reduction or data augmentation. We could also improve the vectorization itself by fine-tuning the sentence transformer.
