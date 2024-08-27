@@ -7,3 +7,4 @@
     - [4.1. Testing with Logistic Regression](Data-Augmentation#1-testing-with-logistic-regression)
     - [4.2. FNN with One Layer](Data-Augmentation#2-fnn-with-one-layer-regular-classification)
 - [5. Fine-Tuned Data](Fine-Tuned-Data)
+- [6. Other Embeddings](Other-Embeddings)
