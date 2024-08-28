@@ -1,7 +1,7 @@
 - [Home](Home)
 - [GTE Pre-Trained Model](GTE-Pre%E2%80%90Trained-Model)
     - [FNN (Regular Classification)](GTE-Pre%E2%80%90Trained-Model#1-fnn-regular-classification)
-    - [FNN (Ordinal Classification and MSE)](GTE-Pre%E2%80%90Trained-Model#2-ordinal-classification-and-mse)
+    - [FNN (Ordinal Classification and MSE)](GTE-Pre%E2%80%90Trained-Model#2-fnn-ordinal-classification-and-mse)
     - [Summary](GTE-Pre%E2%80%90Trained-Model#3-summary)
 - [Feature Selection](Feature-Selection)
 - [Data Augmentation](Data-Augmentation)
