@@ -1,4 +1,4 @@
-We first use [GTE pretrained model](https://huggingface.co/thenlper/gte-large).
+We first use [GTE pre-trained model](https://huggingface.co/thenlper/gte-large).
 
 # 1. FNN (Regular Classification)
 We use feedforward neural networks (FNN) to conduct some preliminary investigation on the SST-5 dataset.
