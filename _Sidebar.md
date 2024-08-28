@@ -1,7 +1,4 @@
 - [GTE pretrained model](GTE-pretrained-model)
-    - [FNN (Regular Classification)](fnn-regular-classification)
-    - [FNN (Ordinal Classication and MSE)](Original-Data#2-fnn-ordinal-classification-and-mse)
-    - [Summary](Original-Data#3-summary)
 - [Feature Selection](Feature-Selection)
 - [Data Augmentation](Data-Augmentation)
     - [Testing with Logistic Regression](Data-Augmentation#1-testing-with-logistic-regression)
