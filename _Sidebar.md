@@ -1,5 +1,5 @@
 - [Home](Home)
-- [GTE Pre-Trained Model](GTE-Pre-Trained-Model)
+- [GTE Pre-Trained Model](GTE-Pre%E2%80%90Trained-Model)
     - [FNN (Regular Classification)](GTE-Pretrained-Model#1-fnn-regular-classification)
     - [FNN (Ordinal Classification and MSE)](GTE-Pretrained-Model#2-ordinal-classification-and-mse)
     - [Summary](GTE-Pretrained-Model#3-summary)
@@ -7,5 +7,5 @@
 - [Data Augmentation](Data-Augmentation)
     - [Testing with Logistic Regression](Data-Augmentation#1-testing-with-logistic-regression)
     - [FNN (Regular Classification)](Data-Augmentation#2-fnn-regular-classification)
-- [Fine-Tuned Data](Fine-Tuned-Data)
+- [Fine-Tuned Data](Fine%E2%80%90Tuned-Data)
 - [Other Embeddings](Other-Embeddings)
