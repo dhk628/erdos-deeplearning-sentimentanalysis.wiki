@@ -1,4 +1,4 @@
-## Stanford Sentiment Treebank with 5 labels (SST-5)
+# Stanford Sentiment Treebank with 5 labels (SST-5)
 
 The [SST-5](https://paperswithcode.com/dataset/sst-5), or Stanford Sentiment Treebank with 5 labels, is a dataset utilized for sentiment analysis. It contains 11,855 individual sentences sourced from movie reviews, along with 215,154 unique phrases from parse trees. These phrases are annotated by three human judges and are categorized as negative, somewhat negative, neutral, somewhat positive, or positive. This fine-grained labeling is what gives the dataset its name, SST-5. We shall also use the following terminology to mean the five categories:
 
@@ -12,7 +12,7 @@ According to the [leader board](https://paperswithcode.com/sota/sentiment-analys
 
 The following are basic preparatory codes:
 
-### 1. Storing data into text files
+## 1. Storing data into text files
 
 ```
 import pytreebank # API version for SST-5 from https://pypi.org/project/pytreebank/
@@ -35,7 +35,7 @@ for category in ['train', 'test', 'dev']:
 * Number of validation data: 1101
 * Number of test data: 2210
 
-### 2. Making data frames
+## 2. Making data frames
 
 ```
 import pandas as pd
@@ -52,7 +52,7 @@ df_test = pd.read_csv("sst_test.txt", sep="\t", header=None, names=['label','tex
 df_test['label'] = df_test['label'].str.replace("__label__","")
 ```
 
-### 3. Vectorizing sentences using a pretrained GTE model
+## 3. Vectorizing sentences using a pretrained GTE model
 
 ```
 from sentence_transformers import SentenceTransformer
@@ -129,7 +129,7 @@ for i in range(5):
 * Number of 4-star rating samples: 1092
 * Number of 5-star rating samples: 1092
 
-### 5. Fine-tuning pretrained GTE model: creating dataset
+## 5. Fine-tuning pretrained GTE model: creating dataset
 
 ```
 from datasets import Dataset
@@ -211,7 +211,7 @@ train_dataset = concatenate_datasets(
     ])
 ```
 
-### 6. Fine-tuning pretrained GTE model: freezing and unfreezing some fully connected layers
+## 6. Fine-tuning pretrained GTE model: freezing and unfreezing some fully connected layers
 
 `auto_model = gte_model._first_module().auto_model`
 
@@ -237,7 +237,7 @@ for name, param in auto_model.named_parameters():
             param.requires_grad = True
 ```
 
-### 7. Fine-tuning pretrained GTE model: training unfrozen layers
+## 7. Fine-tuning pretrained GTE model: training unfrozen layers
 ```
 from sentence_transformers import SentenceTransformerTrainer, SentenceTransformerTrainingArguments, losses
 from sentence_transformers.training_args import BatchSamplers
