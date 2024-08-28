@@ -225,6 +225,6 @@ The following diagram graphs the training and validation loss over 200 epochs:
 
 ![image](images/fine_tuned/fine_tuned_dev_200.png)
 
-Terminating the training after 93 epochs and using this model on the test set, we get 0.569231 accuracy. The following is the confusion matrix on the test set:
+We will terminate the training after 93 epochs and this will be our final model. The parameters for this model are stored in ``finetuned_regular.pt`` in the [``models``](https://github.com/dhk628/erdos-deeplearning-sentimentanalysis/tree/main/models) folder. Using this model on the test set, we get 0.569231 accuracy. The following is the confusion matrix on the test set:
 
 ![image](images/fine_tuned/test_cm.png)

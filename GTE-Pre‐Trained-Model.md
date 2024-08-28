@@ -264,7 +264,7 @@ The following diagram graphs the training and validation loss over 200 epochs:
 
 ![image](images/original/dev_200_loss.png)
 
-Lowest validation loss is 1.050044 at epoch 116. Using an early stopper with delta=0.005 and patience=2, the training stops at epoch 150, and this will be our final model. The final validation accuracy is 0.528610.
+Lowest validation loss is 1.050044 at epoch 116. Using an early stopper with delta=0.005 and patience=2, the training stops at epoch 150, and this will be our final model. The parameters for this model are stored in ``gte_regular.pt`` in the [``models``](https://github.com/dhk628/erdos-deeplearning-sentimentanalysis/tree/main/models) folder. The final validation accuracy is 0.528610.
 
 Using this model on the test set, we get an accuracy of 0.562443. The following is the confusion matrix on the test set:
 
@@ -515,7 +515,7 @@ The following diagram graphs the training and validation loss over 200 epochs:
 
 ![image](images/original_coral/mse_dev_200_loss.png)
 
-Using an early stopper with delta=0.001 and patience=2, the training stops at epoch 185, and this will be our final model. The final validation accuracy is 0.525886.
+Using an early stopper with delta=0.001 and patience=2, the training stops at epoch 185, and this will be our final model. The parameters for this model are stored in ``gte_ordinal_mse.pt`` in the [``models``](https://github.com/dhk628/erdos-deeplearning-sentimentanalysis/tree/main/models) folder. The final validation accuracy is 0.525886.
 
 Using this model on the test set, we get an accuracy of 0.558824. The following is the confusion matrix on the test set:
 
