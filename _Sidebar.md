@@ -1,5 +1,5 @@
 - [GTE pretrained model](GTE-pretrained-model)
-    - [FNN (Regular Classification)](FNN-Regular-Classification)
+    - [FNN (Regular Classification)](fnn-regular-classification)
     - [FNN (Ordinal Classication and MSE)](Original-Data#2-fnn-ordinal-classification-and-mse)
     - [Summary](Original-Data#3-summary)
 - [Feature Selection](Feature-Selection)
