@@ -1,5 +1,5 @@
 - [Home](Home)
-- [GTE Pre-Trained Model](GTE-Pre-Trained Model)
+- [GTE Pre-Trained Model](GTE-Pre-Trained-Model)
     - [FNN (Regular Classification)](GTE-Pre-Trained-Model#1-fnn-regular-classification)
     - [FNN (Ordinal Classification and MSE)](GTE-Pre-Trained-Model#2-ordinal-classification-and-mse)
     - [Summary](GTE-Pre-Trained-Model#3-summary)
