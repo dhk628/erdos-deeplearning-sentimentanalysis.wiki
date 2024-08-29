@@ -22,7 +22,7 @@ The hyperparameters were picked randomly as follows:
 ```
 where each `l` represents the width of the layer, and `d` is the dropout rate of the inputs to the corresponding layer.
 
-We trained 500 classifiers for a maximum of 70 epochs for each embedding model. Note that the confusion matrices are heavily concentrated around the diagonal, more specifically most classification errors are only off by 1 rating. However, the accuracy results were similar to the `gte-large` case.
+We trained 500 classifiers for a maximum of 70 epochs for each embedding model. Note that the confusion matrices are heavily concentrated around the diagonal, more specifically most classification errors are only off by 1 rating. Moreover, the best performing model had an accuracy of 58.6% compared to the 56.9% of the best performing model that used the `gte-large` embedding. 
 
 ## `stella_en_1.5B_v5`
 
