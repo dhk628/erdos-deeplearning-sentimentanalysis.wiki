@@ -34,11 +34,11 @@ Accuracy on test data (up to &#x00b1;1): `0.964706`
 
 ## `stella_en_1.5B_v5` (fine-tuned)
 
-Accuracy on test data: `0.580090`
+Accuracy on test data: `0.585973`
 
-Accuracy on test data (up to &#x00b1;1): `0.971493`
+Accuracy on test data (up to &#x00b1;1): `0.968326`
 
-![Confusion Matrix](https://github.com/dhk628/erdos-deeplearning-sentimentanalysis/blob/main/codes/vinicius/images/stella_en_1.5B_v5_20240820_233548_20240826_221650_24_test.png)
+![Confusion Matrix](https://github.com/dhk628/erdos-deeplearning-sentimentanalysis/blob/main/codes/vinicius/images/stella_en_1.5B_v5_20240820_233548_20240826_221650_24_test2.png)
 
 ## `stella_en_400M_v5`
 
