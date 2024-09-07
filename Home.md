@@ -223,7 +223,7 @@ for name, param in auto_model.named_parameters():
     param.requires_grad = False
 ```
 
-***Unfreezing**:
+**Unfreezing**:
 ```
 for name, param in auto_model.named_parameters():
     for i in range(20, 24):
